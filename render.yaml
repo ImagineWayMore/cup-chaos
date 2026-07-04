@@ -1,0 +1,15 @@
+# Render Blueprint — deploy Cup Chaos with one click.
+# In the Render dashboard: New + → Blueprint → point it at this repo.
+services:
+  - type: web
+    name: cup-chaos
+    runtime: node
+    plan: free # free tier sleeps after ~15 min idle; upgrade to starter for always-on
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    # Rooms live in server memory — keep exactly ONE instance, never autoscale.
+    numInstances: 1
+    envVars:
+      - key: NODE_ENV
+        value: production

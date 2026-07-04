@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #0b0b16;
+  --color-panel: #16162a;
+  --color-panel-light: #1f1f3a;
+  --color-neon-pink: #ff2d78;
+  --color-neon-cyan: #2de2ff;
+  --color-neon-purple: #a855f7;
+  --color-neon-lime: #b6ff2d;
+  --color-neon-gold: #ffd24d;
+
+  --font-display: ui-rounded, -apple-system, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+
+  --animate-pop-in: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
+  --animate-shake: shake 0.5s ease-in-out;
+  --animate-slide-up: slide-up 0.3s ease-out both;
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+html, body {
+  background: var(--color-night);
+  color: white;
+  font-family: var(--font-display);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 85, 247, 0.22), transparent),
+    radial-gradient(ellipse 60% 40% at 10% 110%, rgba(255, 45, 120, 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(45, 226, 255, 0.10), transparent);
+  background-attachment: fixed;
+}
+
+/* iPhone home-bar / notch insets (PWA standalone + Capacitor later) */
+.pb-safe { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+.pt-safe { padding-top: max(1rem, env(safe-area-inset-top)); }
+
+.glow-pink { box-shadow: 0 0 24px rgba(255, 45, 120, 0.45), 0 0 60px rgba(255, 45, 120, 0.15); }
+.glow-cyan { box-shadow: 0 0 24px rgba(45, 226, 255, 0.4), 0 0 60px rgba(45, 226, 255, 0.12); }
+.glow-purple { box-shadow: 0 0 24px rgba(168, 85, 247, 0.45), 0 0 60px rgba(168, 85, 247, 0.15); }
+.glow-gold { box-shadow: 0 0 28px rgba(255, 210, 77, 0.55), 0 0 80px rgba(255, 210, 77, 0.2); }
+
+.text-glow-pink { text-shadow: 0 0 16px rgba(255, 45, 120, 0.8), 0 0 40px rgba(255, 45, 120, 0.4); }
+.text-glow-cyan { text-shadow: 0 0 16px rgba(45, 226, 255, 0.8), 0 0 40px rgba(45, 226, 255, 0.4); }
+.text-glow-gold { text-shadow: 0 0 16px rgba(255, 210, 77, 0.9), 0 0 48px rgba(255, 210, 77, 0.5); }
+
+/* 3D card flip */
+.card-scene { perspective: 1200px; }
+.card-flipper {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.card-flipper.flipped { transform: rotateY(180deg); }
+.card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-face-back { transform: rotateY(180deg); }

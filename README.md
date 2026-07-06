@@ -1,6 +1,18 @@
-# 🍻 Cup Chaos
+# 👑 King's Cup — by Way More Games
 
-**King's Cup made easy.** A mobile-first party web app — one person hosts, friends scan a QR code or type a 4-letter room code, and everyone plays from their own phone. No accounts, no passwords, just vibes.
+**The classic party game, made easy.** A mobile-first party web app — one person hosts, friends scan a QR code or type a 4-letter room code, and everyone plays from their own phone. No accounts, no passwords, just vibes.
+
+**Live:** https://kings-cup.imaginewaymore.workers.dev
+
+## Deploying to Cloudflare (the main deploy path)
+
+```bash
+npm run deploy:cf
+```
+
+One command: builds the client and pushes everything to Cloudflare Workers — same flow as the other Way More games. No GitHub involved, no dashboard clicking, **always-on for free** (no sleep, no cold starts). Requires being logged in once via `npx wrangler login`.
+
+Rooms run as **Durable Objects** (one per room code) with real WebSockets — see [wrangler.jsonc](wrangler.jsonc). Unlike the Next.js games there's no D1 database: King's Cup rooms are ephemeral, so Durable Object storage covers persistence, and rooms garbage-collect after 6 idle hours. Game rules live in [server/roomLogic.js](server/roomLogic.js), shared verbatim between this backend and the Node server below.
 
 ## Quick start
 

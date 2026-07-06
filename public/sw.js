@@ -1,8 +1,8 @@
-// Cup Chaos service worker — minimal, safe for a real-time game.
+// King's Cup service worker — minimal, safe for a real-time game.
 // Strategy: network-first for navigations (always fresh app, offline
 // fallback to the cached shell), cache-first for hashed static assets.
 // /ws (WebSocket) is never intercepted; /api always goes to the network.
-const CACHE = 'cupchaos-v1'
+const CACHE = 'kingscup-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {

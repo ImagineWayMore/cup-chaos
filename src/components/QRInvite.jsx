@@ -56,7 +56,7 @@ export default function QRInvite({ code, compact }) {
 
   async function share() {
     if (navigator.share) {
-      try { await navigator.share({ title: 'Join my Cup Chaos game!', url }) } catch {}
+      try { await navigator.share({ title: "Join my King's Cup game!", url }) } catch {}
     } else {
       copyLink()
     }

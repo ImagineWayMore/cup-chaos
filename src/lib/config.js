@@ -15,11 +15,12 @@ export function apiBase() {
   return SERVER_URL
 }
 
-/** Full WebSocket endpoint URL. */
-export function wsEndpoint() {
-  if (SERVER_URL) return `${SERVER_URL.replace(/^http/, 'ws')}/ws`
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-  return `${proto}://${location.host}/ws`
+/** Full WebSocket endpoint URL for a specific room. */
+export function wsEndpoint(roomCode) {
+  const base = SERVER_URL
+    ? SERVER_URL.replace(/^http/, 'ws')
+    : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`
+  return `${base}/ws?room=${encodeURIComponent(roomCode)}`
 }
 
 /** Origin that invite links / QR codes should point at. */

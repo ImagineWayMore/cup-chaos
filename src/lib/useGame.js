@@ -1,6 +1,9 @@
-// WebSocket game client: one connection, auto-reconnect, session persistence.
+// WebSocket game client: one room-scoped connection, auto-reconnect,
+// session persistence. Rooms are created over HTTP (POST /api/rooms), then
+// the socket connects to /ws?room=CODE — this maps 1:1 onto the Cloudflare
+// Durable Object backend and the Node server alike.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { wsEndpoint } from './config.js'
+import { apiBase, wsEndpoint } from './config.js'
 
 const PID_KEY = 'cupchaos_pid'
 const SESSION_KEY = 'cupchaos_session'
@@ -31,8 +34,6 @@ export function clearSession() {
   localStorage.removeItem(SESSION_KEY)
 }
 
-const wsUrl = wsEndpoint
-
 export function useGame() {
   const [room, setRoom] = useState(null)
   const [error, setError] = useState(null)
@@ -41,27 +42,31 @@ export function useGame() {
   const wsRef = useRef(null)
   const queueRef = useRef([])
   const retryRef = useRef(0)
+  // Generation counter: bumping it cancels any live socket + reconnect loop
+  const genRef = useRef(0)
+  // What to say on (re)connect: { code, hello }
+  const targetRef = useRef(null)
 
   // Stable for the app's lifetime — never changes identity mid-session
   const [playerId] = useState(getPlayerId)
 
-  useEffect(() => {
-    let cancelled = false
+  const openRoom = useCallback((code, hello) => {
+    genRef.current++
+    const gen = genRef.current
+    targetRef.current = { code, hello }
+    retryRef.current = 0
+    try { wsRef.current?.close() } catch {}
 
     function connect() {
-      if (cancelled) return
-      const ws = new WebSocket(wsUrl())
+      if (gen !== genRef.current) return
+      const ws = new WebSocket(wsEndpoint(targetRef.current.code))
       wsRef.current = ws
 
       ws.onopen = () => {
-        if (cancelled) return
+        if (gen !== genRef.current) return
         setConnected(true)
         retryRef.current = 0
-        // Auto-rejoin a live session after refresh/reconnect
-        const session = getSession()
-        if (session) {
-          ws.send(JSON.stringify({ action: 'rejoin', code: session.code, playerId }))
-        }
+        ws.send(JSON.stringify({ ...targetRef.current.hello, playerId }))
         for (const msg of queueRef.current) ws.send(msg)
         queueRef.current = []
       }
@@ -74,21 +79,25 @@ export function useGame() {
           setRoom(msg.room)
           const me = msg.room.players.find((p) => p.id === playerId)
           saveSession(msg.room.code, me?.name)
+          // After we're in, reconnects should rejoin rather than re-join
+          targetRef.current = { code: msg.room.code, hello: { action: 'rejoin' } }
         } else if (msg.type === 'error') {
           setError(msg.message)
         } else if (msg.type === 'kicked') {
+          genRef.current++ // stop reconnecting to a room we're kicked from
           setKicked(true)
           setRoom(null)
           clearSession()
         } else if (msg.type === 'rejoinFailed') {
+          genRef.current++ // room is gone — stop the reconnect loop
           clearSession()
+          setRoom(null)
         }
       }
 
       ws.onclose = () => {
-        // Only the active socket may report disconnection and reconnect;
-        // superseded sockets from effect re-runs must die silently.
-        if (cancelled || wsRef.current !== ws) return
+        // Only the active socket may reconnect; superseded sockets die silently.
+        if (gen !== genRef.current || wsRef.current !== ws) return
         setConnected(false)
         const delay = Math.min(1000 * 2 ** retryRef.current, 8000)
         retryRef.current++
@@ -97,11 +106,36 @@ export function useGame() {
     }
 
     connect()
+  }, [playerId])
+
+  // Restore a live session on load (refresh mid-game, reopened PWA)
+  useEffect(() => {
+    const session = getSession()
+    if (session?.code) openRoom(session.code, { action: 'rejoin' })
     return () => {
-      cancelled = true
+      genRef.current++
       wsRef.current?.close()
     }
-  }, [playerId])
+  }, [openRoom])
+
+  const createRoom = useCallback(async (name, mode) => {
+    try {
+      const res = await fetch(`${apiBase()}/api/rooms`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, playerId, name }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const { code } = await res.json()
+      openRoom(code, { action: 'rejoin' }) // host already exists in the room
+    } catch {
+      setError("Couldn't create a room — check your connection and try again.")
+    }
+  }, [playerId, openRoom])
+
+  const joinRoom = useCallback((code, name) => {
+    openRoom(code, { action: 'join', name })
+  }, [openRoom])
 
   const sendAction = useCallback((action, payload = {}) => {
     const msg = JSON.stringify({ action, playerId, ...payload })
@@ -112,6 +146,8 @@ export function useGame() {
 
   const leaveRoom = useCallback(() => {
     sendAction('leave')
+    genRef.current++
+    try { wsRef.current?.close() } catch {}
     clearSession()
     setRoom(null)
   }, [sendAction])
@@ -120,6 +156,6 @@ export function useGame() {
 
   return {
     room, me, playerId, error, kicked, connected,
-    setError, setKicked, setRoom, sendAction, leaveRoom,
+    setError, setKicked, setRoom, sendAction, createRoom, joinRoom, leaveRoom,
   }
 }

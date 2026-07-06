@@ -1,7 +1,7 @@
 {
-  "name": "cup-chaos",
+  "name": "kings-cup",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -11,7 +11,9 @@
     "build": "vite build",
     "start": "NODE_ENV=production node server/index.js",
     "preview": "vite preview",
-    "party": "npm run build && concurrently -k -n game,tunnel \"PORT=3004 node server/index.js\" \"sh scripts/tunnel.sh\""
+    "party": "npm run build && concurrently -k -n game,tunnel \"PORT=3004 node server/index.js\" \"sh scripts/tunnel.sh\"",
+    "dev:cf": "npm run build && wrangler dev",
+    "deploy:cf": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",
@@ -26,6 +28,7 @@
     "@vitejs/plugin-react": "^4.5.0",
     "concurrently": "^9.1.2",
     "tailwindcss": "^4.1.8",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "wrangler": "^4.107.0"
   }
 }

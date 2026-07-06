@@ -26,7 +26,7 @@ function ErrorToast({ message, onDone }) {
 
 export default function App() {
   const game = useGame()
-  const { room, me, error, kicked, setError, setKicked, sendAction, leaveRoom } = game
+  const { room, me, error, kicked, setError, setKicked, sendAction, createRoom, joinRoom, leaveRoom } = game
 
   const [ageOk, setAgeOk] = useState(() => !!localStorage.getItem(AGE_KEY))
   const [prefClean, setPrefClean] = useState(false)
@@ -59,12 +59,12 @@ export default function App() {
 
   function hostGame(name, mode) {
     clearSession()
-    sendAction('create', { name, mode })
+    createRoom(name, mode)
   }
 
   function joinGame(code, name) {
     clearSession()
-    sendAction('join', { code, name })
+    joinRoom(code, name)
   }
 
   function leave() {

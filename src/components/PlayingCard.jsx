@@ -13,9 +13,9 @@ export default function PlayingCard({ card, flipped, size = 'lg' }) {
         <div className="card-face absolute inset-0 rounded-3xl border-2 border-neon-purple/60 bg-gradient-to-br from-panel-light to-panel glow-purple overflow-hidden">
           <div className="absolute inset-3 rounded-2xl border border-neon-purple/40 flex items-center justify-center">
             <div className="text-center select-none">
-              <div className="text-6xl">🍺</div>
-              <div className="mt-2 text-lg font-black tracking-widest text-neon-purple">CUP</div>
-              <div className="text-lg font-black tracking-widest text-neon-pink">CHAOS</div>
+              <div className="text-6xl">👑</div>
+              <div className="mt-2 text-lg font-black tracking-widest text-neon-purple">KING'S</div>
+              <div className="text-lg font-black tracking-widest text-neon-pink">CUP</div>
             </div>
           </div>
         </div>

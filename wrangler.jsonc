@@ -1,0 +1,25 @@
+// Cloudflare Workers config for King's Cup (by Way More Games).
+// Deploy with: npm run deploy:cf   (see README "Deploying to Cloudflare")
+//
+// Rooms are Durable Objects (one per room code) with real WebSockets —
+// always-on, no cold-start sleep, free tier. No D1 needed: rooms are
+// ephemeral, so Durable Object storage covers persistence.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kings-cup",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/ws", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "observability": {
+    "enabled": true
+  }
+}

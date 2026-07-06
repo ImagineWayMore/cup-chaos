@@ -1,7 +1,7 @@
 {
-  "name": "Cup Chaos — King's Cup made easy",
-  "short_name": "Cup Chaos",
-  "description": "Host a King's Cup party room. Friends join instantly with a room code or QR — no accounts, everyone plays from their own phone.",
+  "name": "King's Cup — by Way More Games",
+  "short_name": "King's Cup",
+  "description": "The classic King's Cup party game. Host a room, friends join instantly with a room code or QR — no accounts, everyone plays from their own phone.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

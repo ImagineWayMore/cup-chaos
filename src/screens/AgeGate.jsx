@@ -7,7 +7,7 @@ export default function AgeGate({ onAccept }) {
         <div className="text-7xl">🔞</div>
         <h1 className="mt-4 text-3xl font-black">Hold up!</h1>
         <p className="mt-4 rounded-2xl bg-panel-light/70 p-5 text-left text-white/80 leading-relaxed">
-          <span className="font-black text-neon-gold">Cup Chaos is a 21+ party game</span> when
+          <span className="font-black text-neon-gold">King's Cup is a 21+ party game</span> when
           played with alcohol.
           <br /><br />
           🚱 Never drink and drive.<br />
